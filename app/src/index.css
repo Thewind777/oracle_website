@@ -1,0 +1,140 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 10%;
+    --primary: 25 100% 50%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 25%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 40 10% 95%;
+    --muted-foreground: 30 5% 40%;
+    --accent: 25 100% 50%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 25%;
+    --input: 0 0% 25%;
+    --ring: 25 100% 50%;
+    --radius: 2px;
+
+    --uranus-orange: #ff6b00;
+    --uranus-orange-dark: #e55f00;
+    --uranus-orange-light: #ff8533;
+    --uranus-dark: #1a1a1a;
+    --uranus-gray: #3f3f3f;
+    --uranus-light: #f5f5f0;
+    --uranus-white: #ffffff;
+    --uranus-text-secondary: #6b6560;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Tajawal', 'Noto Sans Arabic', 'Segoe UI', sans-serif;
+    background-color: var(--uranus-light);
+    color: var(--uranus-dark);
+    direction: rtl;
+    text-align: right;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@layer components {
+  .g-burnt-orange {
+    background: linear-gradient(180deg, #ff6b00 0%, #1a1a1a 100%);
+  }
+  .g-orange-dark {
+    background: linear-gradient(270deg, #ff6b00 0%, #1a1a1a 100%);
+  }
+  .g-orange-gray {
+    background: linear-gradient(270deg, #ff6b00 0%, #3f3f3f 100%);
+  }
+  .g-orange-white {
+    background: linear-gradient(270deg, #ff6b00 0%, #ffffff 100%);
+  }
+  .g-dark-gray {
+    background: linear-gradient(270deg, #1a1a1a 0%, #3f3f3f 100%);
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer utilities {
+  .animate-float {
+    animation: float linear infinite;
+  }
+
+  @keyframes float {
+    0% {
+      transform: translateY(0) rotate(0deg);
+    }
+    100% {
+      transform: translateY(-120vh) rotate(360deg);
+    }
+  }
+
+  .animate-pulse-slow {
+    animation: pulse-slow 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse-slow {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.7;
+    }
+  }
+
+  .animate-shake {
+    animation: shake 0.5s ease-in-out;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+    75% { transform: rotate(-3deg); }
+  }
+
+  .animate-launch {
+    animation: launch 1s ease-out forwards;
+  }
+
+  @keyframes launch {
+    0% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(-200px);
+      opacity: 0;
+    }
+  }
+}
