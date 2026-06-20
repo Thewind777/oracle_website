@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+:root {
+  --color-primary-dark: #1F2937;
+  --color-primary-action: #C2410C;
+  --color-accent: #EA580C;
+  --color-soft-accent: #FFF7ED;
+  --color-background: #FFFFFF;
+  --color-text-primary: #1F2937;
+  --color-text-secondary: #6B7280;
+  --color-border: #E5E7EB;
+  --color-surface: #FFF7ED;
+  --color-success: #059669;
+  --color-warning: #EA580C;
+}
+
+@theme {
+  --color-primary-dark: var(--color-primary-dark);
+  --color-primary-action: var(--color-primary-action);
+  --color-accent: var(--color-accent);
+  --color-soft-accent: var(--color-soft-accent);
+  --color-background: var(--color-background);
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-border: var(--color-border);
+  --color-surface: var(--color-surface);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+}
+
+@layer base {
+  body {
+    direction: rtl;
+    font-family: 'Tajawal', sans-serif;
+    background-color: var(--color-background);
+    color: var(--color-text-primary);
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+}
+
+@layer utilities {
+  .rtl {
+    direction: rtl;
+  }
+
+  .ltr {
+    direction: ltr;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.price-update {
+  transition: all 0.3s ease-in-out;
+}
+
+/* Smooth transitions for theme changes */
+* {
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
