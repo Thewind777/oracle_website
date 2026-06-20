@@ -35,7 +35,10 @@ export async function POST(request: Request) {
 
         if (!result.success) {
             return NextResponse.json(
-                { error: "Failed to save to spreadsheet" },
+                { 
+                    error: "Failed to save to spreadsheet", 
+                    details: result.error instanceof Error ? result.error.message : String(result.error)
+                },
                 { status: 500 }
             );
         }

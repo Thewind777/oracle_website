@@ -112,7 +112,7 @@ export async function appendToSheet(values: string[][]) {
         const token = await getAccessToken(credentials.client_email, credentials.private_key);
 
         const response = await fetch(
-            `https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values/Sheet1!A:S:append?valueInputOption=USER_ENTERED`,
+            `https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values/A:T:append?valueInputOption=USER_ENTERED`,
             {
                 method: "POST",
                 headers: {
