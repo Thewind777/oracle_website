@@ -101,7 +101,7 @@ async function getAccessToken(clientEmail: string, privateKeyPem: string): Promi
 
 export async function appendToSheet(values: string[][]) {
     try {
-        const b64 = process.env.GOOGLE_CREDENTIALS_B64 || "";
+        const b64 = (process.env.GOOGLE_CREDENTIALS_B64 || "").replace(/\s/g, "");
         if (!b64) {
             throw new Error("GOOGLE_CREDENTIALS_B64 environment variable is not defined");
         }
