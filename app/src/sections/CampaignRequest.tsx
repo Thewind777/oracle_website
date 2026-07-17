@@ -2,21 +2,27 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Send, Check } from 'lucide-react'
+import { Send, Check, Loader2 } from 'lucide-react'
 import { campaignFormSchema, type CampaignFormData } from '@/types'
 import { businessTypes, libyanCities, budgetRanges, goalLabels } from '@/lib/pricing'
+import { getWhatsAppLink } from '@/lib/utils'
+
+// === CONFIGURATION ===
+// Replace CLOUDFLARE_WORKER_URL with your actual Cloudflare Worker URL
+const CLOUDFLARE_WORKER_URL = 'https://your-worker.your-subdomain.workers.dev'
+const WHATSAPP_PHONE = '2180923332345'
 
 export function CampaignRequest() {
   const [submitted, setSubmitted] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
   const [selectedGoal, setSelectedGoal] = useState<string>('messages')
   const [selectedPackage, setSelectedPackage] = useState<string>('gold')
 
   const {
-    register,
-    handleSubmit,
-    formState: { errors },
-    reset,
-  } = useForm<CampaignFormData>({
+      register,
+      handleSubmit,
+      formState: { errors },
+    } = useForm<CampaignFormData>({
     resolver: zodResolver(campaignFormSchema),
     defaultValues: {
       goal: 'messages',
@@ -24,13 +30,64 @@ export function CampaignRequest() {
     },
   })
 
-  const onSubmit = (data: CampaignFormData) => {
-    console.log('Form submitted:', data)
-    setSubmitted(true)
-    setTimeout(() => {
-      setSubmitted(false)
-      reset()
-    }, 5000)
+  const packageLabels: Record<string, string> = {
+    bronze: 'برونزية',
+    gold: 'ذهبية',
+    diamond: 'ماسية',
+  }
+
+  const buildWaMessage = (data: CampaignFormData) => {
+    return (
+      `🚀 طلب حملة إعلانية جديدة من أورانوس\n` +
+      `\n` +
+      `📌 الاسم التجاري: ${data.businessName}\n` +
+      `👤 صاحب النشاط: ${data.ownerName}\n` +
+      `📞 الهاتف: ${data.phone}\n` +
+      `🔗 فيسبوك: ${data.facebookLink || '—'}\n` +
+      `🏪 نوع النشاط: ${data.businessType}\n` +
+      `📍 المدينة: ${data.city}\n` +
+      `📝 الوصف: ${data.description}\n` +
+      `🎯 الهدف: ${goalLabels[data.goal]}\n` +
+      `💰 الميزانية: ${data.budget}\n` +
+      `📦 الباقة: ${packageLabels[data.package]}`
+    )
+  }
+
+  const onSubmit = async (data: CampaignFormData) => {
+    setSubmitting(true)
+
+    try {
+      // 1. Send data to Cloudflare Worker → Google Sheets
+      const response = await fetch(CLOUDFLARE_WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      })
+
+      if (!response.ok) {
+        throw new Error('فشل إرسال النموذج')
+      }
+
+      // 2. Build WhatsApp message in Arabic
+      const waMessage = buildWaMessage(data)
+      const waUrl = getWhatsAppLink(WHATSAPP_PHONE, waMessage)
+
+      // 3. Show success, then redirect to WhatsApp
+      setSubmitted(true)
+      setSubmitting(false)
+
+      setTimeout(() => {
+        window.location.href = waUrl
+      }, 1500)
+    } catch (err) {
+      console.error('Error submitting form:', err)
+      setSubmitting(false)
+
+      // Fallback: redirect directly to WhatsApp with the pre-filled message
+      const waMessage = buildWaMessage(data)
+      const waUrl = getWhatsAppLink(WHATSAPP_PHONE, waMessage)
+      window.location.href = waUrl
+    }
   }
 
   if (submitted) {
@@ -49,7 +106,7 @@ export function CampaignRequest() {
               تم إرسال طلبك بنجاح!
             </h3>
             <p className="text-white/70 text-lg">
-              سيتواصل معك فريقنا قريبًا لمناقشة تفاصيل حملتك الإعلانية.
+              سيتم توجيهك إلى واتساب لإرسال الطلب...
             </p>
           </motion.div>
         </div>
@@ -289,10 +346,20 @@ export function CampaignRequest() {
             {/* Submit */}
             <button
               type="submit"
-              className="w-full bg-gradient-to-l from-uranus-orange to-uranus-dark text-white py-4 rounded-sm font-bold text-lg hover:shadow-orange-glow-lg transition-all duration-300 hover:scale-[1.01] flex items-center justify-center gap-2"
+              disabled={submitting}
+              className="w-full bg-gradient-to-l from-uranus-orange to-uranus-dark text-white py-4 rounded-sm font-bold text-lg hover:shadow-orange-glow-lg transition-all duration-300 hover:scale-[1.01] flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
             >
-              <Send className="w-5 h-5" />
-              إرسال طلب الحملة
+              {submitting ? (
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  جاري الإرسال...
+                </>
+              ) : (
+                <>
+                  <Send className="w-5 h-5" />
+                  إرسال طلب الحملة
+                </>
+              )}
             </button>
           </form>
         </motion.div>
