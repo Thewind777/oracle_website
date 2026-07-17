@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Send, Check, Loader2 } from 'lucide-react'
 import { campaignFormSchema, type CampaignFormData } from '@/types'
-import { businessTypes, libyanCities, budgetRanges, goalLabels } from '@/lib/pricing'
+import { businessTypes, libyanCities, budgetRanges, goalLabels, paymentMethodLabels } from '@/lib/pricing'
 import { getWhatsAppLink } from '@/lib/utils'
 
 // === CONFIGURATION ===
@@ -19,10 +19,10 @@ export function CampaignRequest() {
   const [selectedPackage, setSelectedPackage] = useState<string>('gold')
 
   const {
-      register,
-      handleSubmit,
-      formState: { errors },
-    } = useForm<CampaignFormData>({
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<CampaignFormData>({
     resolver: zodResolver(campaignFormSchema),
     defaultValues: {
       goal: 'messages',
@@ -43,13 +43,17 @@ export function CampaignRequest() {
       `📌 الاسم التجاري: ${data.businessName}\n` +
       `👤 صاحب النشاط: ${data.ownerName}\n` +
       `📞 الهاتف: ${data.phone}\n` +
-      `🔗 فيسبوك: ${data.facebookLink || '—'}\n` +
+      `🔗 صفحة فيسبوك: ${data.facebookLink || '—'}\n` +
+      `📎 رابط المنشور: ${data.facebookPostUrl || '—'}\n` +
       `🏪 نوع النشاط: ${data.businessType}\n` +
       `📍 المدينة: ${data.city}\n` +
-      `📝 الوصف: ${data.description}\n` +
+      `📝 وصف المنتج/الخدمة: ${data.description}\n` +
+      `👥 الجمهور المستهدف: ${data.targetAudience || '—'}\n` +
       `🎯 الهدف: ${goalLabels[data.goal]}\n` +
+      `📆 المدة: ${data.campaignDuration} يوم\n` +
       `💰 الميزانية: ${data.budget}\n` +
-      `📦 الباقة: ${packageLabels[data.package]}`
+      `📦 الباقة: ${packageLabels[data.package]}\n` +
+      `💳 طريقة الدفع: ${paymentMethodLabels[data.paymentMethod]}`
     )
   }
 
@@ -57,7 +61,7 @@ export function CampaignRequest() {
     setSubmitting(true)
 
     try {
-      // 1. Send data to Cloudflare Worker → Google Sheets
+      // 1. Send data to Cloudflare Worker — Google Sheets
       const response = await fetch(CLOUDFLARE_WORKER_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -190,7 +194,7 @@ export function CampaignRequest() {
                 )}
               </div>
 
-              {/* Facebook Link */}
+              {/* Facebook Page Link */}
               <div>
                 <label className="block text-sm font-medium text-white mb-1.5">
                   رابط صفحة فيسبوك
@@ -200,6 +204,19 @@ export function CampaignRequest() {
                   type="url"
                   className="w-full px-4 py-3 border-2 border-uranus-gray/40 rounded-sm bg-transparent text-white placeholder-white/30 focus:border-uranus-orange focus:outline-none transition-colors"
                   placeholder="https://facebook.com/..."
+                />
+              </div>
+
+              {/* Facebook Post URL */}
+              <div>
+                <label className="block text-sm font-medium text-white mb-1.5">
+                  رابط المنشور المراد الترويج له
+                </label>
+                <input
+                  {...register('facebookPostUrl')}
+                  type="url"
+                  className="w-full px-4 py-3 border-2 border-uranus-gray/40 rounded-sm bg-transparent text-white placeholder-white/30 focus:border-uranus-orange focus:outline-none transition-colors"
+                  placeholder="https://facebook.com/post/..."
                 />
               </div>
 
@@ -246,20 +263,33 @@ export function CampaignRequest() {
               </div>
             </div>
 
-            {/* Description */}
+            {/* Description — what the product/service is */}
             <div>
               <label className="block text-sm font-medium text-white mb-1.5">
                 وصف مختصر للخدمة أو المنتج <span className="text-uranus-orange">*</span>
               </label>
               <textarea
                 {...register('description')}
-                rows={4}
+                rows={3}
                 className="w-full px-4 py-3 border-2 border-uranus-gray/40 rounded-sm bg-transparent text-white placeholder-white/30 focus:border-uranus-orange focus:outline-none transition-colors resize-none"
                 placeholder="صف منتجك أو خدمتك باختصار..."
               />
               {errors.description && (
                 <p className="text-red-400 text-xs mt-1">{errors.description.message}</p>
               )}
+            </div>
+
+            {/* Target Audience */}
+            <div>
+              <label className="block text-sm font-medium text-white mb-1.5">
+                الجمهور المستهدف
+              </label>
+              <textarea
+                {...register('targetAudience')}
+                rows={3}
+                className="w-full px-4 py-3 border-2 border-uranus-gray/40 rounded-sm bg-transparent text-white placeholder-white/30 focus:border-uranus-orange focus:outline-none transition-colors resize-none"
+                placeholder="مثال: رجال ونساء 25-45 سنة، سكان طرابلس، مهتمون بالتجميل"
+              />
             </div>
 
             {/* Goal */}
@@ -292,6 +322,24 @@ export function CampaignRequest() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {/* Campaign Duration */}
+              <div>
+                <label className="block text-sm font-medium text-white mb-1.5">
+                  مدة الحملة (أيام) <span className="text-uranus-orange">*</span>
+                </label>
+                <input
+                                  {...register('campaignDuration')}
+                                  type="number"
+                                  min={1}
+                                  max={60}
+                                  className="w-full px-4 py-3 border-2 border-uranus-gray/40 rounded-sm bg-transparent text-white placeholder-white/30 focus:border-uranus-orange focus:outline-none transition-colors"
+                                  placeholder="مثال: 7"
+                                />
+                {errors.campaignDuration && (
+                  <p className="text-red-400 text-xs mt-1">{errors.campaignDuration.message}</p>
+                )}
+              </div>
+
               {/* Budget */}
               <div>
                 <label className="block text-sm font-medium text-white mb-1.5">
@@ -340,6 +388,25 @@ export function CampaignRequest() {
                     </label>
                   ))}
                 </div>
+              </div>
+
+              {/* Payment Method */}
+              <div>
+                <label className="block text-sm font-medium text-white mb-1.5">
+                  طريقة الدفع <span className="text-uranus-orange">*</span>
+                </label>
+                <select
+                  {...register('paymentMethod')}
+                  className="w-full px-4 py-3 border-2 border-uranus-gray/40 rounded-sm bg-uranus-dark text-white focus:border-uranus-orange focus:outline-none transition-colors"
+                >
+                  <option value="">اختر طريقة الدفع</option>
+                  <option value="bank">تحويل بنكي</option>
+                  <option value="cash_driver">كاش عبر سائق</option>
+                  <option value="in_person">دفع حضوري</option>
+                </select>
+                {errors.paymentMethod && (
+                  <p className="text-red-400 text-xs mt-1">{errors.paymentMethod.message}</p>
+                )}
               </div>
             </div>
 

@@ -5,12 +5,16 @@ export const campaignFormSchema = z.object({
   ownerName: z.string().min(2, 'اسم صاحب النشاط مطلوب'),
   phone: z.string().min(8, 'رقم هاتف صالح مطلوب'),
   facebookLink: z.string().optional(),
+  facebookPostUrl: z.string().optional(),
   businessType: z.string().min(1, 'نوع النشاط مطلوب'),
   city: z.string().min(1, 'المدينة مطلوبة'),
   description: z.string().min(10, 'وصف مختصر مطلوب (10 أحرف على الأقل)'),
+  targetAudience: z.string().optional(),
+  campaignDuration: z.string().regex(/^\d+$/, 'مدة الحملة مطلوبة'),
   goal: z.enum(['messages', 'followers', 'sales', 'engagement']),
   budget: z.string().min(1, 'الميزانية المتوقعة مطلوبة'),
   package: z.enum(['bronze', 'gold', 'diamond']),
+  paymentMethod: z.enum(['bank', 'cash_driver', 'in_person']),
 })
 
 export type CampaignFormData = z.infer<typeof campaignFormSchema>

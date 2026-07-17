@@ -66,6 +66,12 @@ export const goalLabels: Record<GoalType, string> = {
   engagement: 'زيادة التفاعل',
 }
 
+export const paymentMethodLabels: Record<string, string> = {
+  bank: 'تحويل بنكي',
+  cash_driver: 'كاش عبر سائق',
+  in_person: 'دفع حضوري',
+}
+
 export const businessTypes = [
   'مطعم',
   'متجر ملابس',
