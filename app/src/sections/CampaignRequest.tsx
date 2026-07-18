@@ -2,19 +2,15 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Send, Check, Loader2 } from 'lucide-react'
+import { Send } from 'lucide-react'
 import { campaignFormSchema, type CampaignFormData } from '@/types'
 import { businessTypes, libyanCities, budgetRanges, goalLabels, paymentMethodLabels } from '@/lib/pricing'
 import { getWhatsAppLink } from '@/lib/utils'
 
 // === CONFIGURATION ===
-// Form submissions are handled by the Cloudflare Pages Function at /api/submit
-const CLOUDFLARE_WORKER_URL = '/api/submit'
 const WHATSAPP_PHONE = '2180923332345'
 
 export function CampaignRequest() {
-  const [submitted, setSubmitted] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
   const [selectedGoal, setSelectedGoal] = useState<string>('messages')
   const [selectedPackage, setSelectedPackage] = useState<string>('gold')
 
@@ -58,67 +54,15 @@ export function CampaignRequest() {
   }
 
   const onSubmit = async (data: CampaignFormData) => {
-    setSubmitting(true)
-
-    try {
-      // 1. Send data to Cloudflare Worker — Google Sheets
-      const response = await fetch(CLOUDFLARE_WORKER_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      })
-
-      if (!response.ok) {
-        throw new Error('فشل إرسال النموذج')
-      }
-
-      // 2. Build WhatsApp message in Arabic
+      // Build WhatsApp message in Arabic
       const waMessage = buildWaMessage(data)
       const waUrl = getWhatsAppLink(WHATSAPP_PHONE, waMessage)
 
-      // 3. Show success, then redirect to WhatsApp
-      setSubmitted(true)
-      setSubmitting(false)
-
-      setTimeout(() => {
-        window.location.href = waUrl
-      }, 1500)
-    } catch (err) {
-      console.error('Error submitting form:', err)
-      setSubmitting(false)
-
-      // Fallback: redirect directly to WhatsApp with the pre-filled message
-      const waMessage = buildWaMessage(data)
-      const waUrl = getWhatsAppLink(WHATSAPP_PHONE, waMessage)
+      // Redirect to WhatsApp with pre-filled message
       window.location.href = waUrl
     }
-  }
 
-  if (submitted) {
     return (
-      <section id="campaign-request" className="py-16 md:py-24 bg-uranus-dark">
-        <div className="max-w-2xl mx-auto px-4 text-center">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="bg-uranus-dark border border-uranus-orange/30 rounded-sm p-12"
-          >
-            <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-uranus-orange/20 flex items-center justify-center">
-              <Check className="w-10 h-10 text-uranus-orange" />
-            </div>
-            <h3 className="text-2xl md:text-3xl font-bold text-white mb-4">
-              تم إرسال طلبك بنجاح!
-            </h3>
-            <p className="text-white/70 text-lg">
-              سيتم توجيهك إلى واتساب لإرسال الطلب...
-            </p>
-          </motion.div>
-        </div>
-      </section>
-    )
-  }
-
-  return (
     <section id="campaign-request" className="py-16 md:py-24 bg-uranus-dark">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Title */}
@@ -411,23 +355,13 @@ export function CampaignRequest() {
             </div>
 
             {/* Submit */}
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full bg-gradient-to-l from-uranus-orange to-uranus-dark text-white py-4 rounded-sm font-bold text-lg hover:shadow-orange-glow-lg transition-all duration-300 hover:scale-[1.01] flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  جاري الإرسال...
-                </>
-              ) : (
-                <>
-                  <Send className="w-5 h-5" />
-                  إرسال طلب الحملة
-                </>
-              )}
-            </button>
+                        <button
+                          type="submit"
+                          className="w-full bg-gradient-to-l from-uranus-orange to-uranus-dark text-white py-4 rounded-sm font-bold text-lg hover:shadow-orange-glow-lg transition-all duration-300 hover:scale-[1.01] flex items-center justify-center gap-2"
+                        >
+                          <Send className="w-5 h-5" />
+                          إرسال طلب الحملة
+                        </button>
           </form>
         </motion.div>
       </div>
