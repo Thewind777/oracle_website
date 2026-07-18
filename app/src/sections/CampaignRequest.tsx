@@ -8,8 +8,8 @@ import { businessTypes, libyanCities, budgetRanges, goalLabels, paymentMethodLab
 import { getWhatsAppLink } from '@/lib/utils'
 
 // === CONFIGURATION ===
-// Replace CLOUDFLARE_WORKER_URL with your actual Cloudflare Worker URL
-const CLOUDFLARE_WORKER_URL = 'https://your-worker.your-subdomain.workers.dev'
+// Form submissions are handled by the Cloudflare Pages Function at /api/submit
+const CLOUDFLARE_WORKER_URL = '/api/submit'
 const WHATSAPP_PHONE = '2180923332345'
 
 export function CampaignRequest() {
