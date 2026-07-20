@@ -1,5 +1,5 @@
 export type PackageType = 'bronze' | 'gold' | 'diamond'
-export type GoalType = 'messages' | 'followers' | 'sales' | 'engagement'
+export type GoalType = 'inquiries' | 'visits' | 'connecting'
 
 export interface PackageInfo {
   id: PackageType
@@ -60,16 +60,20 @@ export const packages: PackageInfo[] = [
 ]
 
 export const goalLabels: Record<GoalType, string> = {
-  messages: 'زيادة الرسائل',
-  followers: 'زيادة المتابعين',
-  sales: 'زيادة المبيعات',
-  engagement: 'زيادة التفاعل',
+  inquiries: 'زيادة الاستفسارات',
+  visits: 'زيارة المزيد من الزوار',
+  connecting: 'تواصل وتفاعل مع المنشورات',
 }
 
 export const paymentMethodLabels: Record<string, string> = {
   bank: 'تحويل بنكي',
   cash_driver: 'كاش عبر سائق',
-  in_person: 'دفع حضوري',
+}
+
+export const pageStatusLabels: Record<string, string> = {
+  has_contract: 'نعم يوجد عقد',
+  no_contract: 'لا يوجد عقد',
+  unknown: 'لا أعرف',
 }
 
 export const businessTypes = [

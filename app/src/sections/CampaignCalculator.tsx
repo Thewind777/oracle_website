@@ -1,15 +1,14 @@
 import { useState, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Calculator } from 'lucide-react'
-import { packages, goalLabels } from '@/lib/pricing'
+import { packages, goalLabels, type GoalType } from '@/lib/pricing'
 import { formatPrice } from '@/lib/utils'
 import { useCountUp } from '@/hooks/useCountUp'
 
-type GoalType = 'messages' | 'followers' | 'sales' | 'engagement'
 type PackageType = 'bronze' | 'gold' | 'diamond'
 
 export function CampaignCalculator() {
-  const [goal, setGoal] = useState<GoalType>('messages')
+  const [goal, setGoal] = useState<GoalType>('inquiries')
   const [duration, setDuration] = useState<number>(7)
   const [pkg, setPkg] = useState<PackageType>('gold')
   const [showResult, setShowResult] = useState(false)

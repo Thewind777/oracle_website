@@ -26,12 +26,6 @@ const services = [
     icon: '/assets/service-photo.png',
   },
   {
-    id: 'usdt',
-    title: 'بيع وشراء USDT',
-    description: 'خدمة شراء وبيع عملة USDT بسهولة وأمان.',
-    icon: '/assets/service-usdt.png',
-  },
-  {
     id: 'consulting',
     title: 'استشارات تسويقية',
     description: 'استشارات مخصصة لتحسين استراتيجيتك التسويقية الرقمية.',
