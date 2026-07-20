@@ -11,6 +11,7 @@ export function formatPrice(price: number): string {
 
 export function getWhatsAppLink(phone: string, message?: string): string {
   const cleanPhone = phone.replace(/\D/g, '')
-  const encodedMessage = message ? encodeURIComponent(message) : ''
-  return `https://wa.me/${cleanPhone}${encodedMessage ? `?text=${encodedMessage}` : ''}`
+  const base = `https://api.whatsapp.com/send?phone=${cleanPhone}`
+  if (!message) return base
+  return `${base}&text=${encodeURIComponent(message)}`
 }
