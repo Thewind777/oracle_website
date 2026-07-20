@@ -1,0 +1,15 @@
+name = "oracle-website"
+compatibility_date = "2025-04-01"
+
+[pages]
+build_command = "cd app && npm install && npm run build"
+build_output_dir = "app/dist"
+
+[env.production]
+[env.production.vars]
+NODE_VERSION = "20"
+
+[[redirects]]
+from = "/api/*"
+to = "/api/*"
+status = 200
